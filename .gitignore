@@ -1,0 +1,69 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+
+# IntelliJ / Android Studio
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code
+.vscode/
+
+# Flutter/Dart/Pub
+functions/node_modules/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# Local environment files and credentials
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+serviceAccount*.json
+*service-account*.json
+
+# Local Firebase emulator state
+.firebase/
+.firebase-emulator-data/
+
+# Android generated files
+/android/.gradle/
+/android/local.properties
+/android/key.properties
+
+# iOS generated files
+/ios/Flutter/.last_build_id
+/ios/Flutter/Generated.xcconfig
+/ios/Flutter/flutter_export_environment.sh
+/ios/Runner/GeneratedPluginRegistrant.*
+
+# Windows generated build output
+/windows/flutter/ephemeral/
+# Widget Preview related
+.widget_preview/
+
+# Local analysis, backups, installers, and generated root npm metadata
+/.dart-analysis-profile/
+/.nexora_backups/
+/package-lock.json
+*.msi
+*.backup-*

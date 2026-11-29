@@ -1,0 +1,34 @@
+// Replace ONLY the existing match /users/{userId} block with this block.
+// Keep all other existing rules (including the Academic Classrooms rules) unchanged.
+match /users/{userId} {
+  allow read: if isOwner(userId) || request.auth.token.admin == true;
+
+  // The role is selected once. A teacher application is created as pending.
+  // A client can NEVER write teacherStatus or admin fields after creation.
+  allow create: if isOwner(userId)
+    && request.resource.data.keys().hasOnly([
+      'userType', 'teacherStatus', 'createdAt', 'updatedAt'
+    ])
+    && request.resource.data.userType in ['student', 'teacher', 'personal']
+    && (
+      (request.resource.data.userType == 'teacher'
+        && request.resource.data.teacherStatus == 'pending')
+      ||
+      (request.resource.data.userType != 'teacher'
+        && !('teacherStatus' in request.resource.data))
+    )
+    && (!('createdAt' in request.resource.data)
+        || request.resource.data.createdAt is timestamp)
+    && (!('updatedAt' in request.resource.data)
+        || request.resource.data.updatedAt is timestamp);
+
+  // Client-side profile updates are intentionally restricted.
+  // Extend this allowlist only for ordinary profile fields after validation.
+  allow update: if isOwner(userId)
+    && request.resource.data.diff(resource.data).affectedKeys()
+      .hasOnly(['updatedAt'])
+    && (!('updatedAt' in request.resource.data)
+        || request.resource.data.updatedAt is timestamp);
+
+  allow delete: if false;
+}

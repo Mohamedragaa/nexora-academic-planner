@@ -1,0 +1,27 @@
+{
+  "name": "nexora-functions",
+  "description": "Trusted backend functions for Nexora approvals and test-only billing",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": "24"
+  },
+  "scripts": {
+    "serve": "firebase emulators:start --only functions",
+    "smoke:approval": "firebase emulators:exec --only auth,firestore --project demo-student-academic-planner \"node scripts/smoke-approval.js\"",
+    "test:paid-pdf-rules": "firebase emulators:exec --only firestore,storage --project demo-paid-pdf-access \"node scripts/test-paid-pdf-rules.js\"",
+    "test:premium-trial": "firebase emulators:exec --only auth,firestore --project demo-premium-trial \"node scripts/test-premium-trial.js\"",
+    "test:billing-disabled": "node scripts/test-billing-disabled.js",
+    "test:paid-purchase": "firebase emulators:exec --only firestore,storage --project demo-paid-purchase \"node scripts/test-paid-purchase.js\"",
+    "test:premium-phase": "firebase emulators:exec --only firestore --project demo-premium-phase \"node scripts/test-premium-phase.js\"",
+    "deploy": "firebase deploy --only functions:listPendingTeachers,functions:setTeacherStatus,functions:simulatePaidPdfPurchase,functions:startPremiumTestTrial"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.0.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.10.0"
+  }
+}

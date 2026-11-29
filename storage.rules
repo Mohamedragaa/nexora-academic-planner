@@ -1,0 +1,60 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function premiumIsActive() {
+      let premiumUntilMs = request.auth.token.get('premiumUntilMs', 0);
+      return premiumUntilMs is int
+        && premiumUntilMs > request.time.toMillis();
+    }
+
+    function ownsPdf(pdfId) {
+      let path = /databases/(default)/documents/users/$(request.auth.uid)/coursePurchases/$(pdfId);
+      return firestore.exists(path);
+    }
+
+    function publishedPdf(pdfId, teacherUid) {
+      let path = /databases/(default)/documents/paidCoursePdfs/$(pdfId);
+      return firestore.exists(path)
+        && firestore.get(path).data.status == 'published'
+        && firestore.get(path).data.teacherUid == teacherUid
+        && firestore.get(path).data.storagePath
+          == 'paid-course-pdfs/' + teacherUid + '/' + pdfId;
+    }
+
+    function teacherCanUpload(teacherUid, pdfId) {
+      let profilePath = /databases/(default)/documents/users/$(teacherUid);
+      let pdfPath = /databases/(default)/documents/paidCoursePdfs/$(pdfId);
+      return signedIn()
+        && request.auth.uid == teacherUid
+        && firestore.exists(profilePath)
+        && firestore.get(profilePath).data.userType == 'teacher'
+        && firestore.get(profilePath).data.teacherStatus == 'approved'
+        && firestore.exists(pdfPath)
+        && firestore.get(pdfPath).data.teacherUid == teacherUid
+        && firestore.get(pdfPath).data.status == 'draft'
+        && firestore.get(pdfPath).data.storagePath
+          == 'paid-course-pdfs/' + teacherUid + '/' + pdfId;
+    }
+
+    match /paid-course-pdfs/{teacherUid}/{pdfId} {
+      allow read: if signedIn()
+        && (request.auth.uid == teacherUid
+          || (publishedPdf(pdfId, teacherUid)
+            && (premiumIsActive() || ownsPdf(pdfId))));
+
+      allow create: if teacherCanUpload(teacherUid, pdfId)
+        && request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 52428800
+        && request.resource.contentType == 'application/pdf';
+
+      allow update, delete: if false;
+    }
+
+  }
+}

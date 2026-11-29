@@ -1,0 +1,148 @@
+NEXORA ACADEMIC CLASSROOMS — FIRESTORE RULES ADDITION
+
+IMPORTANT:
+1. Do not replace your existing Firestore Rules with this file.
+2. Add these helper functions inside service cloud.firestore { ... } and add the match blocks alongside your existing matches.
+3. Your existing /users/{userId} profile rule can remain unchanged. The nested classroomMemberships match below is a separate match.
+4. Teacher approval is an administrator-controlled field: users/{teacherUid}.teacherStatus = "approved" and userType = "teacher". Do not let the client write teacherStatus.
+
+HELPER FUNCTIONS (place inside match /databases/{database}/documents { ... }):
+
+function nexoraSignedIn() {
+  return request.auth != null;
+}
+
+function nexoraApprovedTeacher() {
+  return nexoraSignedIn()
+    && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.userType == 'teacher'
+    && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teacherStatus == 'approved';
+}
+
+function nexoraClassroomOwner(classroomId) {
+  return nexoraSignedIn()
+    && get(/databases/$(database)/documents/academicClassrooms/$(classroomId)).data.ownerId == request.auth.uid;
+}
+
+function nexoraClassroomMember(classroomId, memberId) {
+  return exists(/databases/$(database)/documents/academicClassrooms/$(classroomId)/members/$(memberId))
+    && get(/databases/$(database)/documents/academicClassrooms/$(classroomId)/members/$(memberId)).data.status == 'active';
+}
+
+MATCH BLOCKS (place alongside your other collection matches):
+
+match /academicClassrooms/{classroomId} {
+  allow get: if nexoraSignedIn()
+    && (resource.data.ownerId == request.auth.uid
+      || nexoraClassroomMember(classroomId, request.auth.uid));
+  allow list: if nexoraSignedIn() && resource.data.ownerId == request.auth.uid;
+
+  allow create: if nexoraApprovedTeacher()
+    && request.resource.data.ownerId == request.auth.uid
+    && request.resource.data.status == 'active'
+    && request.resource.data.keys().hasOnly([
+      'name', 'subject', 'description', 'ownerId', 'status', 'createdAt', 'updatedAt'
+    ])
+    && getAfter(/databases/$(database)/documents/academicClassrooms/$(classroomId)/members/$(request.auth.uid)).data.role == 'owner';
+
+  allow update: if nexoraClassroomOwner(classroomId)
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+      'name', 'subject', 'description', 'status', 'updatedAt'
+    ]);
+  allow delete: if false;
+
+  match /members/{memberId} {
+    allow get: if nexoraSignedIn()
+      && (memberId == request.auth.uid || nexoraClassroomOwner(classroomId));
+    allow list: if nexoraClassroomOwner(classroomId);
+
+    allow create: if (
+      nexoraApprovedTeacher()
+      && memberId == request.auth.uid
+      && getAfter(/databases/$(database)/documents/academicClassrooms/$(classroomId)).data.ownerId == request.auth.uid
+      && request.resource.data.userId == request.auth.uid
+      && request.resource.data.role == 'owner'
+      && request.resource.data.status == 'active'
+      && request.resource.data.keys().hasOnly(['userId', 'role', 'status', 'joinedAt'])
+    ) || (
+      nexoraSignedIn()
+      && memberId == request.auth.uid
+      && request.resource.data.userId == request.auth.uid
+      && request.resource.data.role == 'student'
+      && request.resource.data.status == 'active'
+      && request.resource.data.joinCode is string
+      && get(/databases/$(database)/documents/classroomJoinCodes/$(request.resource.data.joinCode)).data.classroomId == classroomId
+      && get(/databases/$(database)/documents/classroomJoinCodes/$(request.resource.data.joinCode)).data.status == 'active'
+      && get(/databases/$(database)/documents/academicClassrooms/$(classroomId)).data.status == 'active'
+      && request.resource.data.keys().hasOnly(['userId', 'role', 'status', 'joinCode', 'joinedAt'])
+    );
+
+    allow update: if nexoraClassroomOwner(classroomId)
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'role']);
+    allow delete: if false;
+  }
+}
+
+match /classroomJoinCodes/{code} {
+  // High-entropy 16-character codes are looked up by exact document ID.
+  // Listing this collection is always denied.
+  allow get: if nexoraSignedIn();
+  allow list: if false;
+  allow create: if nexoraApprovedTeacher()
+    && request.resource.data.createdBy == request.auth.uid
+    && request.resource.data.status == 'active'
+    && getAfter(/databases/$(database)/documents/academicClassrooms/$(request.resource.data.classroomId)).data.ownerId == request.auth.uid
+    && request.resource.data.keys().hasOnly([
+      'classroomId', 'classroomName', 'subject', 'status', 'createdBy', 'createdAt'
+    ]);
+  allow update, delete: if false;
+}
+
+// Classroom stream entries are announcements or shared secure links.
+// They are readable by active members and writable only by the approved owner.
+match /academicClassrooms/{classroomId}/posts/{postId} {
+  allow get, list: if nexoraSignedIn()
+    && nexoraClassroomMember(classroomId, request.auth.uid);
+
+  allow create: if nexoraApprovedTeacher()
+    && nexoraClassroomOwner(classroomId)
+    && request.resource.data.authorId == request.auth.uid
+    && request.resource.data.kind in ['announcement', 'material']
+    && request.resource.data.title is string
+    && request.resource.data.title.size() > 0
+    && request.resource.data.title.size() <= 120
+    && request.resource.data.body is string
+    && request.resource.data.body.size() <= 5000
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.keys().hasAll([
+      'kind', 'title', 'body', 'authorId', 'createdAt'
+    ])
+    && request.resource.data.keys().hasOnly([
+      'kind', 'title', 'body', 'authorId', 'createdAt', 'linkUrl'
+    ])
+    && (
+      (request.resource.data.kind == 'announcement'
+        && request.resource.data.body.size() > 0
+        && !('linkUrl' in request.resource.data))
+      ||
+      (request.resource.data.kind == 'material'
+        && request.resource.data.linkUrl is string
+        && request.resource.data.linkUrl.matches('https://.*'))
+    );
+
+  allow update: if false;
+  allow delete: if nexoraApprovedTeacher() && nexoraClassroomOwner(classroomId);
+}
+
+match /users/{userId}/classroomMemberships/{classroomId} {
+  allow get, list: if nexoraSignedIn() && userId == request.auth.uid;
+  allow create: if nexoraSignedIn()
+    && userId == request.auth.uid
+    && request.resource.data.classroomId == classroomId
+    && request.resource.data.status == 'active'
+    && getAfter(/databases/$(database)/documents/academicClassrooms/$(classroomId)/members/$(request.auth.uid)).data.userId == request.auth.uid
+    && request.resource.data.role == getAfter(/databases/$(database)/documents/academicClassrooms/$(classroomId)/members/$(request.auth.uid)).data.role
+    && request.resource.data.keys().hasOnly([
+      'classroomId', 'classroomName', 'subject', 'role', 'status', 'joinedAt'
+    ]);
+  allow update, delete: if false;
+}

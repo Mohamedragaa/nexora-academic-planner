@@ -1,0 +1,54 @@
+name: student_academic_planner
+description: A student planner starter project built with Flutter.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Firebase
+  firebase_core: ^4.15.0
+  firebase_auth: ^6.7.0
+  cloud_functions: ^6.5.1
+  cloud_firestore: ^6.10.0
+  firebase_ai: ^4.0.0
+  firebase_app_check: ^0.4.8
+  firebase_storage: ^13.6.1
+
+  # Timetable image selection
+  image_picker: ^1.2.0
+
+  # Native text-to-speech for reading complete AI answers
+  flutter_tts: ^4.2.5
+
+  # Appwrite
+  appwrite: ^17.0.0
+
+  # Files and documents
+  file_picker: ^11.0.3
+  open_filex: ^4.7.0
+  path_provider: ^2.1.6
+  pdfx: 2.11.0
+
+  # Notifications and local settings
+  flutter_local_notifications: ^21.0.0
+  flutter_timezone: ^5.1.1
+  shared_preferences: ^2.5.6
+  timezone: ^0.11.2
+
+  # Formatting
+  intl: ^0.20.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

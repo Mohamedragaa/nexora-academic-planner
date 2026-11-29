@@ -1,0 +1,5 @@
+Student Academic Planner full source bundle.
+
+Included: pubspec.yaml, analysis_options.yaml, docs/, current lib/ source, test/widget_test.dart, README.md, setup_platforms.ps1.
+Native platform folders are generated on the target machine with:
+  flutter create --platforms=android,ios,web,windows .

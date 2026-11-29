@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+<defs><linearGradient id="nexora" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#36CDBC"/><stop offset="1" stop-color="#577AF7"/></linearGradient></defs>
+<rect width="900" height="420" rx="36" fill="#0c1224"/>
+<path d="M120 292V128h38l74 98v-98h38v164h-38l-74-92v92z" fill="url(#nexora)"/>
+<text x="350" y="250" fill="#fff" font-family="Arial,sans-serif" font-size="76" font-weight="700" letter-spacing=".5">Nexora</text>
+</svg>
