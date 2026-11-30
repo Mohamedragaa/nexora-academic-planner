@@ -1,12 +1,47 @@
-START HERE — Student Academic Planner
+NEXORA — DEVELOPER QUICK START
 
-1. Extract the ZIP.
-2. Open the extracted folder containing pubspec.yaml in Android Studio.
-3. In Terminal at project root, run:
-   flutter create --platforms=android,ios,web,windows .
-   flutter pub get
-   flutter analyze
-4. Start your Android Emulator and run:
-   flutter run -d emulator-5554
+Open the existing project folder that contains pubspec.yaml. Do not run
+`flutter create` over the platform folders; Android, iOS, web, and Windows
+configuration is already included.
 
-The archive includes source/config/docs. Native platform folders are generated locally by Flutter to match the Flutter SDK installed on your PC. Tasks are currently in-memory; Firebase is not yet connected.
+Requirements
+- Flutter 3.47 or later and a compatible Dart SDK.
+- Android Studio plus an Android SDK for Android development.
+- Visual Studio with the Desktop development with C++ workload for a local
+  Windows desktop build. Alternatively, download the Windows test ZIP from the
+  GitHub v1.0.0 release.
+- Xcode on macOS for iOS development.
+
+Prepare the project
+1. Open a terminal in the project root.
+2. Run `flutter pub get`.
+3. Run `flutter devices` to see configured targets.
+4. Start with `flutter run -d <device-id>`.
+
+Firebase and account setup
+- Firebase Authentication and Firestore are integrated. The configured Firebase
+  project is `student-academic-planner-c2273`.
+- Before testing against Firebase, confirm the selected project, then deploy the
+  root rules with `firebase deploy --only firestore:rules,storage`.
+- Teacher approvals and the administrator screen require an administrator custom
+  claim. See the secure bootstrap instructions in README.md; never commit a
+  service-account key.
+- Classroom file uploads require the Appwrite session-bootstrap function
+  configured in `lib/services/appwrite_service.dart`. Its server source is not
+  included in this repository, so confirm it is deployed in Appwrite before
+  testing uploads.
+- On Android debug builds, register the Firebase App Check debug token for the
+  Android app in Firebase Console. Keep the token private.
+
+Platform notes
+- The GitHub Windows ZIP is a portable test build. Extract all files together
+  and run `student_academic_planner.exe`; leave the DLLs and `data` folder beside
+  it. Gemini/AI features are not supported in the Windows build.
+- Firebase AI features are intended for Android, iOS, and macOS. Web requires a
+  separate App Check site-key setup; AI is unavailable on web in this project.
+- Android release builds require a private signing keystore and `key.properties`.
+  The checked-in configuration intentionally does not provide production
+  signing credentials.
+- See README.md for the feature overview and deployment requirements. The test
+  case record is in `docs/03_test_cases.md`; preserve its actual statuses and do
+  not claim unrun tests as passed.
