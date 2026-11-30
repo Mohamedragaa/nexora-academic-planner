@@ -92,8 +92,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     if (kIsWeb) return false;
 
     return defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS ||
-        defaultTargetPlatform == TargetPlatform.macOS;
+        defaultTargetPlatform == TargetPlatform.iOS;
   }
 
   GenerativeModel _createChatModel() {
@@ -471,7 +470,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     if (!_supportsFirebaseAi) {
       _showMessage(
         'Firebase AI Logic is not available for this app target. '
-        'Run Nexora on Android, iOS, or macOS to test the AI feature.',
+        'Run Nexora on Android or iOS to test the AI feature.',
       );
       return;
     }
@@ -1793,7 +1792,7 @@ Rules:
 
     if (!_supportsFirebaseAi) {
       _showMessage(
-        'Timetable scanning requires Firebase AI Logic on Android, iOS, or macOS.',
+        'Timetable scanning requires Firebase AI Logic on Android or iOS.',
       );
       return;
     }
@@ -2338,7 +2337,7 @@ The reviewed course names and timetable occurrences will be saved to the student
 
     if (!_supportsFirebaseAi) {
       _showMessage(
-        'File analysis requires Firebase AI Logic on Android, iOS, or macOS.',
+        'File analysis requires Firebase AI Logic on Android or iOS.',
       );
       return;
     }
@@ -3167,7 +3166,7 @@ The reviewed course names and timetable occurrences will be saved to the student
                 borderRadius: BorderRadius.circular(14),
               ),
               child: AppText(
-                'Firebase AI Logic is supported here on Android, iOS, and macOS. '
+                'Firebase AI Logic is supported here on Android and iOS. '
                 'The native Windows build cannot run this AI plugin. Open Nexora on a supported target to test chat and timetable scanning.',
                 style: TextStyle(
                   color: colors.onErrorContainer,

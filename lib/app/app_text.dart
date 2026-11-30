@@ -343,8 +343,14 @@ const Map<String, String> _arabicTranslations = {
       'تحقق من اتصال الإنترنت وحاول مرة أخرى.',
   'Days, times, and locations are shown for checking only; they are not added to Calendar yet.':
       'تُعرض الأيام والأوقات والمواقع للمراجعة فقط، ولن تُضاف إلى التقويم الآن.',
-  'Firebase AI Logic is supported here on Android, iOS, and macOS. The native Windows build cannot run this AI plugin. Open Nexora on a supported target to test chat and timetable scanning.':
-      'يدعم Firebase AI Logic هذه الميزة على Android وiOS وmacOS. إصدار Windows لا يدعم إضافة الذكاء الاصطناعي؛ افتح Nexora على جهاز مدعوم لاختبار المحادثة ومسح الجدول.',
+  'Firebase AI Logic is supported here on Android and iOS. The native Windows build cannot run this AI plugin. Open Nexora on a supported target to test chat and timetable scanning.':
+      'يدعم Firebase AI Logic هذه الميزة على Android وiOS. إصدار Windows لا يدعم إضافة الذكاء الاصطناعي؛ افتح Nexora على جهاز مدعوم لاختبار المحادثة ومسح الجدول.',
+  'Firebase AI Logic is not available for this app target. Run Nexora on Android or iOS to test the AI feature.':
+      'ميزة Firebase AI Logic غير متاحة على هذه المنصة. افتح Nexora على Android أو iOS لتجربة الذكاء الاصطناعي.',
+  'Timetable scanning requires Firebase AI Logic on Android or iOS.':
+      'يتطلب مسح الجدول Firebase AI Logic على Android أو iOS.',
+  'File analysis requires Firebase AI Logic on Android or iOS.':
+      'يتطلب تحليل الملفات Firebase AI Logic على Android أو iOS.',
   'Open Lesson Schedule to try again.': 'افتح جدول الدروس وحاول مرة أخرى.',
   'Starting trial…': 'جارٍ بدء الفترة التجريبية…',
   'Saving...': 'جارٍ الحفظ...',
@@ -904,8 +910,8 @@ const Map<String, String> _arabicTranslations = {
   'Delete Course & Tasks: associated tasks will be':
       'حذف المقرر والمهام: ستُحذف المهام المرتبطة',
   'Extra semester · Premium': 'فصل دراسي إضافي · Premium',
-  'Firebase AI Logic is supported here on Android, iOS, and macOS.':
-      'يدعم Firebase AI Logic هذه الميزة على Android وiOS وmacOS.',
+  'Firebase AI Logic is supported here on Android and iOS.':
+      'يدعم Firebase AI Logic هذه الميزة على Android وiOS.',
   'Jump straight to what needs your attention.':
       'انتقل مباشرةً إلى ما يحتاج إلى اهتمامك.',
   'Keep Tasks': 'الاحتفاظ بالمهام',

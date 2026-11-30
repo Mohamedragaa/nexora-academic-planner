@@ -26,8 +26,7 @@ Future<void> main() async {
     // configured for the real project while Auth, Firestore, Functions, and
     // Storage continue to use the demo project and local emulators below.
     if (defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS ||
-        defaultTargetPlatform == TargetPlatform.macOS) {
+        defaultTargetPlatform == TargetPlatform.iOS) {
       final aiApp = await Firebase.initializeApp(
         name: firebaseAiAppName,
         options: firebaseOptions,
@@ -62,7 +61,6 @@ Future<void> main() async {
         break;
 
       case TargetPlatform.iOS:
-      case TargetPlatform.macOS:
         await FirebaseAppCheck.instance.activate(
           providerApple: kDebugMode
               ? const AppleDebugProvider()
