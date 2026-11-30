@@ -106,3 +106,13 @@ install(DIRECTORY "${PROJECT_BUILD_DIR}/${FLUTTER_ASSET_DIR_NAME}"
 install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release
   COMPONENT Runtime)
+
+# Silence the MSVC STL deprecation assertion in flutter_local_notifications_windows.
+add_definitions(-D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)
+
+# firebase_auth 6.7.0 emits MSVC warning C4238 on current Windows runners.
+# Keep warnings-as-errors enabled for the rest of the application while
+# allowing this known plugin compatibility warning.
+if(TARGET firebase_auth_plugin)
+  target_compile_options(firebase_auth_plugin PRIVATE /wd4238)
+endif()
