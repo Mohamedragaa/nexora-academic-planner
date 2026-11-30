@@ -304,6 +304,35 @@ String localizeUiText(String text) {
 }
 
 const Map<String, String> _arabicTranslations = {
+  'Teacher verification details': 'بيانات التحقق من صفة المدرس',
+  'Provide your workplace details. An administrator will review them. Do not enter a national ID number here.':
+      'اكتب بيانات جهة عملك لمراجعتها من المسؤول. لا تدخل رقم بطاقتك الشخصية هنا.',
+  'University or institution': 'الجامعة أو المؤسسة',
+  'Faculty or school': 'الكلية أو المدرسة',
+  'Department or subject': 'القسم أو المادة',
+  'Job title (for example, lecturer)': 'المسمى الوظيفي (مثال: محاضر)',
+  'Institutional email': 'البريد الإلكتروني الجامعي أو المؤسسي',
+  'Official staff profile URL (optional)': 'رابط الصفحة الرسمية للموظف (اختياري)',
+  'Before approving, verify the institutional email or official staff profile with the university.':
+      'قبل الموافقة، تحقق من البريد المؤسسي أو صفحة الموظف الرسمية من خلال الجامعة.',
+  'AI-assisted evidence review': 'مراجعة الإثبات بمساعدة الذكاء الاصطناعي',
+  'Open the claimed staff page yourself, then paste only relevant public text. The application details and pasted text will be sent to Gemini for comparison. Do not paste private records or ID numbers. AI cannot verify the page or approve the teacher.':
+      'افتح صفحة الموظف بنفسك ثم الصق النص العام ذي الصلة فقط. ستُرسل بيانات الطلب والنص الملصق إلى Gemini للمقارنة. لا تلصق مستندات خاصة أو أرقام هوية. الذكاء الاصطناعي لا يستطيع توثيق الصفحة أو اعتماد المدرس.',
+  'Public staff page text': 'نص صفحة الموظف العامة',
+  'Send to Gemini': 'إرسال إلى Gemini',
+  'Paste relevant public page text first.': 'الصق نصًا مناسبًا من الصفحة العامة أولًا.',
+  'AI review failed. Check AI setup and try again.': 'تعذرت مراجعة الذكاء الاصطناعي. تحقق من الإعدادات وحاول مجددًا.',
+  'AI comparison (not verification)': 'مقارنة بالذكاء الاصطناعي (ليست توثيقًا)',
+  'Compare official page with AI': 'قارن الصفحة الرسمية بالذكاء الاصطناعي',
+  'Institution:': 'المؤسسة:',
+  'Faculty:': 'الكلية:',
+  'Department:': 'القسم:',
+  'Title:': 'المسمى الوظيفي:',
+  'Institutional email:': 'البريد المؤسسي:',
+  'Official profile:': 'الصفحة الرسمية:',
+  'Required': 'هذا الحقل مطلوب',
+  'Enter a valid email address': 'أدخل بريدًا إلكترونيًا صحيحًا',
+  'Enter a valid URL': 'أدخل رابطًا صحيحًا يبدأ بـ https://',
   'approved': 'تمت الموافقة',
   'Teacher approved.': 'تمت الموافقة على المعلم.',
   'Teacher application rejected.': 'تم رفض طلب المعلم.',

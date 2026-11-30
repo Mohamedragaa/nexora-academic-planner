@@ -18,6 +18,7 @@ class _AdminTeacherApprovalScreenState
   final _service = TeacherApprovalAdminService();
   late Future<List<PendingTeacherApplication>> _applicationsFuture;
   String? _workingUid;
+  String? _analyzingUid;
 
   @override
   void initState() {
@@ -47,8 +48,20 @@ class _AdminTeacherApprovalScreenState
       builder: (context) => AlertDialog(
         title: AppText(
             '${action[0].toUpperCase()}${action.substring(1)} teacher?'),
-        content: AppText(
-          'You are about to $action ${application.email.isEmpty ? application.uid : application.email}.',
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (status == 'approved') ...[
+              const AppText(
+                'Before approving, verify the institutional email or official staff profile with the university.',
+              ),
+              const SizedBox(height: 8),
+            ],
+            SelectableText(
+              application.email.isEmpty ? application.uid : application.email,
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -104,6 +117,88 @@ class _AdminTeacherApprovalScreenState
       );
     } finally {
       if (mounted) setState(() => _workingUid = null);
+    }
+  }
+
+  Future<void> _reviewWithAi(PendingTeacherApplication application) async {
+    final evidenceController = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const AppText('AI-assisted evidence review'),
+        content: SizedBox(
+          width: 480,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const AppText(
+                'Open the claimed staff page yourself, then paste only relevant public text. The application details and pasted text will be sent to Gemini for comparison. Do not paste private records or ID numbers. AI cannot verify the page or approve the teacher.',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: evidenceController,
+                minLines: 4,
+                maxLines: 8,
+                maxLength: 8000,
+                decoration: const InputDecoration(
+                  labelText: 'Public staff page text',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const AppText('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const AppText('Send to Gemini'),
+          ),
+        ],
+      ),
+    );
+    final evidence = evidenceController.text.trim();
+    evidenceController.dispose();
+    if (confirmed != true || !mounted) return;
+    if (evidence.length < 40) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: AppText('Paste relevant public page text first.')),
+      );
+      return;
+    }
+
+    setState(() => _analyzingUid = application.uid);
+    try {
+      final result = await _service.analyzeTeacherEvidence(
+        application: application,
+        officialPageText: evidence,
+      );
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const AppText('AI comparison (not verification)'),
+          content: SingleChildScrollView(child: SelectableText(result)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const AppText('Close'),
+            ),
+          ],
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      debugPrint('[TEACHER AI REVIEW] Failed: $error');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: AppText('AI review failed. Check AI setup and try again.')),
+      );
+    } finally {
+      if (mounted) setState(() => _analyzingUid = null);
     }
   }
 
@@ -186,6 +281,35 @@ class _AdminTeacherApprovalScreenState
                               ? application.uid
                               : application.email,
                         ),
+                        const SizedBox(height: 10),
+                        _ApplicationDetail(
+                            label: 'Institution:', value: application.institution),
+                        _ApplicationDetail(
+                            label: 'Faculty:', value: application.faculty),
+                        _ApplicationDetail(
+                            label: 'Department:', value: application.department),
+                        _ApplicationDetail(
+                            label: 'Title:', value: application.title),
+                        _ApplicationDetail(
+                            label: 'Institutional email:',
+                            value: application.institutionalEmail),
+                        if (application.officialProfileUrl.isNotEmpty)
+                          _ApplicationDetail(
+                              label: 'Official profile:',
+                              value: application.officialProfileUrl),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: _analyzingUid == null && _workingUid == null
+                              ? () => _reviewWithAi(application)
+                              : null,
+                          icon: _analyzingUid == application.uid
+                              ? const SizedBox.square(
+                                  dimension: 16,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Icon(Icons.auto_awesome_outlined),
+                          label: const AppText('Compare official page with AI'),
+                        ),
                         if (application.createdAt != null) ...[
                           const SizedBox(height: 4),
                           AppText(
@@ -249,6 +373,26 @@ class _AdminTeacherApprovalScreenState
     }
     return 'Could not load teacher applications. Check the network and try again.';
   }
+}
+
+class _ApplicationDetail extends StatelessWidget {
+  const _ApplicationDetail({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppText(label),
+            const SizedBox(width: 6),
+            Expanded(child: SelectableText(value)),
+          ],
+        ),
+      );
 }
 
 class _AdminStateMessage extends StatelessWidget {

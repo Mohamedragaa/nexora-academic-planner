@@ -14,6 +14,24 @@ class UserTypeSelectionScreen extends StatefulWidget {
 class _UserTypeSelectionScreenState extends State<UserTypeSelectionScreen> {
   String? _selectedUserType;
   bool _isSaving = false;
+  final _applicationFormKey = GlobalKey<FormState>();
+  final _institutionController = TextEditingController();
+  final _facultyController = TextEditingController();
+  final _departmentController = TextEditingController();
+  final _titleController = TextEditingController();
+  final _institutionalEmailController = TextEditingController();
+  final _officialProfileController = TextEditingController();
+
+  @override
+  void dispose() {
+    _institutionController.dispose();
+    _facultyController.dispose();
+    _departmentController.dispose();
+    _titleController.dispose();
+    _institutionalEmailController.dispose();
+    _officialProfileController.dispose();
+    super.dispose();
+  }
 
   final List<_UserTypeOption> _options = const [
     _UserTypeOption(
@@ -49,6 +67,11 @@ class _UserTypeSelectionScreenState extends State<UserTypeSelectionScreen> {
 
     if (!['student', 'teacher', 'personal'].contains(selectedType)) {
       _showMessage('Invalid account type.');
+      return;
+    }
+
+    if (selectedType == 'teacher' &&
+        !(_applicationFormKey.currentState?.validate() ?? false)) {
       return;
     }
 
@@ -137,6 +160,15 @@ class _UserTypeSelectionScreenState extends State<UserTypeSelectionScreen> {
           // Every new teacher account starts as pending.
           if (selectedType == 'teacher') {
             profileData['teacherStatus'] = 'pending';
+            profileData.addAll({
+              'teacherInstitution': _institutionController.text.trim(),
+              'teacherFaculty': _facultyController.text.trim(),
+              'teacherDepartment': _departmentController.text.trim(),
+              'teacherTitle': _titleController.text.trim(),
+              'teacherInstitutionalEmail':
+                  _institutionalEmailController.text.trim(),
+              'teacherOfficialProfileUrl': _officialProfileController.text.trim(),
+            });
           }
 
           transaction.set(
@@ -249,6 +281,11 @@ class _UserTypeSelectionScreenState extends State<UserTypeSelectionScreen> {
                       ),
                     ),
                   ),
+                  if (_selectedUserType == 'teacher') ...[
+                    const SizedBox(height: 4),
+                    _buildTeacherApplicationForm(theme, colors),
+                    const SizedBox(height: 16),
+                  ],
                   const SizedBox(height: 16),
                   SizedBox(
                     height: 54,
@@ -292,6 +329,84 @@ class _UserTypeSelectionScreenState extends State<UserTypeSelectionScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildTeacherApplicationForm(ThemeData theme, ColorScheme colors) {
+    return Form(
+      key: _applicationFormKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppText(
+            'Teacher verification details',
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 6),
+          AppText(
+            'Provide your workplace details. An administrator will review them. Do not enter a national ID number here.',
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: colors.onSurfaceVariant),
+          ),
+          const SizedBox(height: 12),
+          _applicationField(
+              _institutionController, 'University or institution'),
+          _applicationField(_facultyController, 'Faculty or school'),
+          _applicationField(_departmentController, 'Department or subject'),
+          _applicationField(
+              _titleController, 'Job title (for example, lecturer)'),
+          _applicationField(
+              _institutionalEmailController, 'Institutional email',
+              email: true),
+          _applicationField(
+              _officialProfileController,
+              'Official staff profile URL (optional)',
+              optional: true),
+        ],
+      ),
+    );
+  }
+
+  Widget _applicationField(TextEditingController controller, String label,
+      {bool email = false, bool optional = false}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TextFormField(
+        controller: controller,
+        keyboardType: email ? TextInputType.emailAddress : TextInputType.text,
+        textCapitalization:
+            email ? TextCapitalization.none : TextCapitalization.words,
+        maxLength: email
+            ? 254
+            : label.contains('URL')
+                ? 500
+                : label.contains('Job title')
+                    ? 120
+                    : 160,
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+        ),
+        validator: (value) {
+          final text = value?.trim() ?? '';
+          if (optional && text.isEmpty) return null;
+          if (text.isEmpty) return 'Required';
+          if (email &&
+              (!text.contains('@') || !text.split('@').last.contains('.'))) {
+            return 'Enter a valid email address';
+          }
+          if (label.contains('URL')) {
+            final uri = Uri.tryParse(text);
+            if (uri == null ||
+                !const {'http', 'https'}.contains(uri.scheme) ||
+                uri.host.isEmpty) {
+              return 'Enter a valid URL';
+            }
+          }
+          return null;
+        },
       ),
     );
   }

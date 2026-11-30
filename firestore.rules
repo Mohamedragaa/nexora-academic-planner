@@ -739,7 +739,13 @@ service cloud.firestore {
           'lastName',
           'displayName',
           'dateOfBirth',
-          'avatarFileId'
+          'avatarFileId',
+          'teacherInstitution',
+          'teacherFaculty',
+          'teacherDepartment',
+          'teacherTitle',
+          'teacherInstitutionalEmail',
+          'teacherOfficialProfileUrl'
         ])
 
         && validOptionalUserProfile(request.resource.data)
@@ -755,6 +761,23 @@ service cloud.firestore {
           (
             request.resource.data.userType == 'teacher'
             && request.resource.data.teacherStatus == 'pending'
+            && request.resource.data.teacherInstitution is string
+            && request.resource.data.teacherInstitution.size() > 0
+            && request.resource.data.teacherInstitution.size() <= 160
+            && request.resource.data.teacherFaculty is string
+            && request.resource.data.teacherFaculty.size() > 0
+            && request.resource.data.teacherFaculty.size() <= 160
+            && request.resource.data.teacherDepartment is string
+            && request.resource.data.teacherDepartment.size() > 0
+            && request.resource.data.teacherDepartment.size() <= 160
+            && request.resource.data.teacherTitle is string
+            && request.resource.data.teacherTitle.size() > 0
+            && request.resource.data.teacherTitle.size() <= 120
+            && request.resource.data.teacherInstitutionalEmail is string
+            && request.resource.data.teacherInstitutionalEmail.size() > 3
+            && request.resource.data.teacherInstitutionalEmail.size() <= 254
+            && request.resource.data.teacherOfficialProfileUrl is string
+            && request.resource.data.teacherOfficialProfileUrl.size() <= 500
           )
           ||
           (
@@ -793,7 +816,13 @@ service cloud.firestore {
               'lastName',
               'displayName',
               'dateOfBirth',
-              'avatarFileId'
+              'avatarFileId',
+              'teacherInstitution',
+              'teacherFaculty',
+              'teacherDepartment',
+              'teacherTitle',
+              'teacherInstitutionalEmail',
+              'teacherOfficialProfileUrl'
             ])
 
             && validOptionalUserProfile(request.resource.data)
@@ -808,6 +837,23 @@ service cloud.firestore {
               (
                 request.resource.data.userType == 'teacher'
                 && request.resource.data.teacherStatus == 'pending'
+                && request.resource.data.teacherInstitution is string
+                && request.resource.data.teacherInstitution.size() > 0
+                && request.resource.data.teacherInstitution.size() <= 160
+                && request.resource.data.teacherFaculty is string
+                && request.resource.data.teacherFaculty.size() > 0
+                && request.resource.data.teacherFaculty.size() <= 160
+                && request.resource.data.teacherDepartment is string
+                && request.resource.data.teacherDepartment.size() > 0
+                && request.resource.data.teacherDepartment.size() <= 160
+                && request.resource.data.teacherTitle is string
+                && request.resource.data.teacherTitle.size() > 0
+                && request.resource.data.teacherTitle.size() <= 120
+                && request.resource.data.teacherInstitutionalEmail is string
+                && request.resource.data.teacherInstitutionalEmail.size() > 3
+                && request.resource.data.teacherInstitutionalEmail.size() <= 254
+                && request.resource.data.teacherOfficialProfileUrl is string
+                && request.resource.data.teacherOfficialProfileUrl.size() <= 500
               )
               ||
               (
