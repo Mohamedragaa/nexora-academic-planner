@@ -1,0 +1,68 @@
+name: Build Windows test package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install verified Flutter SDK
+        shell: pwsh
+        run: |
+          $sdkArchive = Join-Path $env:RUNNER_TEMP "flutter_windows_3.47.7-stable.zip"
+          Invoke-WebRequest `
+            -Uri "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.47.7-stable.zip" `
+            -OutFile $sdkArchive
+
+          $expectedSha256 = "c2c875da25a1a1448d18ee4e8f398b2f6fce888b4775d8f9130538e16d826cb4"
+          $actualSha256 = (Get-FileHash -Path $sdkArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualSha256 -ne $expectedSha256) {
+            throw "Flutter SDK checksum mismatch."
+          }
+
+          Expand-Archive -Path $sdkArchive -DestinationPath $env:RUNNER_TEMP -Force
+          Join-Path $env:RUNNER_TEMP "flutter\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Show Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Windows x64
+        run: flutter build windows --release
+
+      - name: Package Windows app
+        shell: pwsh
+        run: |
+          $releaseDirectory = Join-Path $env:GITHUB_WORKSPACE "build\windows\x64\runner\Release"
+          $executable = Join-Path $releaseDirectory "student_academic_planner.exe"
+          if (-not (Test-Path $executable)) {
+            throw "Windows release executable was not produced: $executable"
+          }
+
+          @'
+          Nexora for Windows x64
+
+          Extract all files in this folder together, then run student_academic_planner.exe.
+          Do not move the executable away from its DLLs or the data folder.
+
+          Firebase AI features are not supported by the Windows target in this build.
+          This is a test build and has not been code-signed.
+          '@ | Set-Content -Path (Join-Path $releaseDirectory "README-INSTALL.txt") -Encoding utf8
+
+      - name: Save Windows build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nexora-Windows-x64-test-build
+          path: build/windows/x64/runner/Release/
+          if-no-files-found: error
+          retention-days: 14
+
